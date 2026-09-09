@@ -13,6 +13,7 @@ class FirstAidProvider extends ChangeNotifier {
   FirstAidCategory? _selectedCategory;
   int _currentStepIndex = 0;
   bool _isLoading = false;
+  String _errorMessage = '';
 
   // ── Getters ────────────────────────────────────────────────
   List<FirstAidCategory> get categories => _categories;
@@ -20,6 +21,7 @@ class FirstAidProvider extends ChangeNotifier {
   FirstAidCategory? get selectedCategory => _selectedCategory;
   int get currentStepIndex => _currentStepIndex;
   bool get isLoading => _isLoading;
+  String get errorMessage => _errorMessage;
 
   FirstAidStep? get currentStep =>
       _currentSteps.isNotEmpty && _currentStepIndex < _currentSteps.length
@@ -28,16 +30,19 @@ class FirstAidProvider extends ChangeNotifier {
 
   bool get hasNextStep => _currentStepIndex < _currentSteps.length - 1;
   bool get hasPrevStep => _currentStepIndex > 0;
-  double get stepProgress =>
-      _currentSteps.isEmpty ? 0 : (_currentStepIndex + 1) / _currentSteps.length;
+  double get stepProgress => _currentSteps.isEmpty
+      ? 0
+      : (_currentStepIndex + 1) / _currentSteps.length;
 
   // ── Load categories from DB ────────────────────────────────
   Future<void> loadCategories() async {
     _isLoading = true;
+    _errorMessage = '';
     notifyListeners();
     try {
       _categories = await DatabaseHelper.getFirstAidCategories();
     } catch (e) {
+      _errorMessage = 'First aid content could not be loaded. Retry.';
       debugPrint('Error loading first aid categories: $e');
     } finally {
       _isLoading = false;
@@ -49,11 +54,14 @@ class FirstAidProvider extends ChangeNotifier {
   Future<void> selectCategory(FirstAidCategory category) async {
     _selectedCategory = category;
     _currentStepIndex = 0;
+    _currentSteps = [];
     _isLoading = true;
+    _errorMessage = '';
     notifyListeners();
     try {
       _currentSteps = await DatabaseHelper.getFirstAidSteps(category.key);
     } catch (e) {
+      _errorMessage = 'This first aid guide could not be loaded. Retry.';
       debugPrint('Error loading steps for ${category.key}: $e');
     } finally {
       _isLoading = false;

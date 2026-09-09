@@ -193,7 +193,7 @@ class _SplashScreenState extends State<SplashScreen>
               const SizedBox(height: 32),
 
               // App name
-              Text(
+              const Text(
                 'DISASTER',
                 style: TextStyle(
                   fontFamily: 'Rajdhani',
@@ -203,7 +203,7 @@ class _SplashScreenState extends State<SplashScreen>
                   letterSpacing: 8,
                 ),
               ),
-              Text(
+              const Text(
                 'SURVIVAL',
                 style: TextStyle(
                   fontFamily: 'Rajdhani',
@@ -213,7 +213,7 @@ class _SplashScreenState extends State<SplashScreen>
                   letterSpacing: 6,
                 ),
               ),
-              Text(
+              const Text(
                 'GUIDE',
                 style: TextStyle(
                   fontFamily: 'Rajdhani',
@@ -227,7 +227,7 @@ class _SplashScreenState extends State<SplashScreen>
               const SizedBox(height: 48),
 
               // Loading indicator
-              SizedBox(
+              const SizedBox(
                 width: 120,
                 child: LinearProgressIndicator(
                   backgroundColor: AppColors.border,
@@ -260,8 +260,8 @@ class _SplashScreenState extends State<SplashScreen>
 class _AppScrollBehavior extends MaterialScrollBehavior {
   @override
   Set<PointerDeviceKind> get dragDevices => {
-    PointerDeviceKind.touch,
-    PointerDeviceKind.mouse,
-    PointerDeviceKind.stylus,
-  };
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+      };
 }

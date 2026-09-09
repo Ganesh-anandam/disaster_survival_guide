@@ -10,6 +10,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:torch_light/torch_light.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'location_service.dart';
 
 /// Morse code SOS: ... --- ...
 /// Short = 200ms ON, Long = 600ms ON, Gap = 200ms OFF
@@ -64,8 +65,12 @@ class SosService {
       final lon = position.longitude.toStringAsFixed(6);
       message += '\n📍 Location: $lat, $lon';
       message += '\nhttps://maps.google.com/?q=$lat,$lon';
+      final emergencyNumber =
+          await LocationService.emergencyNumberFor(position);
+      message += '\n📞 Local emergency number: $emergencyNumber';
     } else {
-      message += '\n📍 Location: GPS unavailable - find me!';
+      message +=
+          '\n📍 Location: GPS unavailable. Please enable Location and retry.';
     }
 
     message += '\n⏰ Time: ${DateTime.now().toLocal()}';
@@ -97,20 +102,31 @@ class SosService {
         }
 
         final permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied ||
-            permission == LocationPermission.deniedForever) {
+        if (permission == LocationPermission.denied) {
+          final requested = await Geolocator.requestPermission();
+          if (requested == LocationPermission.denied ||
+              requested == LocationPermission.deniedForever) {
+            return null;
+          }
+        } else if (permission == LocationPermission.deniedForever) {
+          await Geolocator.openAppSettings();
           return null;
         }
       }
-      return await Geolocator.getCurrentPosition(
+      final current = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.best,
-          timeLimit: Duration(seconds: 5),
+          timeLimit: Duration(seconds: 15),
         ),
       );
+      return current;
     } catch (e) {
       debugPrint('GPS error: $e');
-      return null;
+      try {
+        return await Geolocator.getLastKnownPosition();
+      } catch (_) {
+        return null;
+      }
     }
   }
 

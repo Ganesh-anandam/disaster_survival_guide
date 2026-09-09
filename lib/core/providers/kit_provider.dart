@@ -19,6 +19,29 @@ class KitProvider extends ChangeNotifier {
   int get totalCount => _items.length;
   double get progress => totalCount == 0 ? 0 : checkedCount / totalCount;
 
+  static const Set<String> essentialLabels = {
+    'Water Bottles',
+    'Water Filter',
+    'Canned Food',
+    'Energy Bars',
+    'Bandages',
+    'Antiseptic',
+    'Flashlight',
+    'Batteries',
+    'Whistle',
+    'Emergency Blanket',
+    'ID Documents',
+    'Power Bank',
+  };
+
+  List<KitItem> get essentialItems =>
+      _items.where((item) => essentialLabels.contains(item.label)).toList();
+  int get essentialCount => essentialItems.length;
+  int get essentialCheckedCount =>
+      essentialItems.where((item) => item.isChecked).length;
+  double get essentialProgress =>
+      essentialCount == 0 ? 0 : essentialCheckedCount / essentialCount;
+
   // Group items by category for display
   Map<String, List<KitItem>> get itemsByCategory {
     final Map<String, List<KitItem>> grouped = {};
@@ -30,12 +53,12 @@ class KitProvider extends ChangeNotifier {
 
   /// Category display names and icons
   static const Map<String, Map<String, String>> categoryMeta = {
-    'water':   {'label': 'Water', 'emoji': '💧'},
-    'food':    {'label': 'Food', 'emoji': '🥫'},
+    'water': {'label': 'Water', 'emoji': '💧'},
+    'food': {'label': 'Food', 'emoji': '🥫'},
     'medical': {'label': 'Medical', 'emoji': '🏥'},
-    'tools':   {'label': 'Tools', 'emoji': '🔧'},
+    'tools': {'label': 'Tools', 'emoji': '🔧'},
     'shelter': {'label': 'Shelter', 'emoji': '⛺'},
-    'docs':    {'label': 'Documents', 'emoji': '📋'},
+    'docs': {'label': 'Documents', 'emoji': '📋'},
   };
 
   Future<void> loadItems() async {

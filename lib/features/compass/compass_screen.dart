@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/providers/compass_provider.dart';
 import '../../core/models/first_aid_model.dart';
 import '../../core/theme/app_theme.dart';
@@ -54,7 +55,8 @@ class _CompassScreenState extends State<CompassScreen>
       appBar: AppBar(
         backgroundColor: AppColors.background,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_ios_rounded,
+              color: AppColors.textPrimary),
           onPressed: () {
             context.read<CompassProvider>().stopTracking();
             Navigator.pop(context);
@@ -68,9 +70,9 @@ class _CompassScreenState extends State<CompassScreen>
             Text(
               'SAFE ROUTE',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: AppColors.resource,
-                letterSpacing: 2,
-              ),
+                    color: AppColors.resource,
+                    letterSpacing: 2,
+                  ),
             ),
           ],
         ),
@@ -144,7 +146,9 @@ class _CompassScreenState extends State<CompassScreen>
                       fontFamily: 'Rajdhani',
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: isSelected ? AppColors.resource : AppColors.textSecondary,
+                      color: isSelected
+                          ? AppColors.resource
+                          : AppColors.textSecondary,
                       letterSpacing: 0.8,
                     ),
                   ),
@@ -223,7 +227,7 @@ class _CompassScreenState extends State<CompassScreen>
   }
 
   Widget _buildCompassArrow(CompassProvider provider) {
-    final bearing = provider.bearing ?? 0;
+    final bearing = provider.relativeBearing;
     // Convert bearing (0=North) to radians for Transform.rotate
     final radians = bearing * math.pi / 180;
 
@@ -289,9 +293,9 @@ class _CompassScreenState extends State<CompassScreen>
                 Container(
                   width: 10,
                   height: 50,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: AppColors.textMuted,
-                    borderRadius: const BorderRadius.vertical(
+                    borderRadius: BorderRadius.vertical(
                       bottom: Radius.circular(6),
                     ),
                   ),
@@ -313,14 +317,13 @@ class _CompassScreenState extends State<CompassScreen>
     );
   }
 
-
   List<Widget> _buildCardinalPoints() {
     // (label, topOffset from center, leftOffset from center)
     final points = [
       ('N', 100.0 - 80.0 - 10, 100.0 - 10),
       ('S', 100.0 + 80.0 - 10, 100.0 - 10),
-      ('W', 100.0 - 10,        100.0 - 80.0 - 10),
-      ('E', 100.0 - 10,        100.0 + 80.0 - 10),
+      ('W', 100.0 - 10, 100.0 - 80.0 - 10),
+      ('E', 100.0 - 10, 100.0 + 80.0 - 10),
     ];
 
     return points.map((p) {
@@ -340,48 +343,54 @@ class _CompassScreenState extends State<CompassScreen>
     }).toList();
   }
 
-
   Widget _buildZoneInfo(SafeZone zone) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Text(zone.emoji, style: const TextStyle(fontSize: 32)),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  zone.name.toUpperCase(),
-                  style: const TextStyle(
-                    fontFamily: 'Rajdhani',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                    letterSpacing: 0.5,
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => launchUrl(Uri.parse(
+        'https://www.google.com/maps/dir/?api=1&destination=${zone.latitude},${zone.longitude}',
+      )),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceVariant,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Text(zone.emoji, style: const TextStyle(fontSize: 32)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    zone.name.toUpperCase(),
+                    style: const TextStyle(
+                      fontFamily: 'Rajdhani',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      letterSpacing: 0.5,
+                    ),
                   ),
-                ),
-                Text(
-                  zone.type.toUpperCase(),
-                  style: const TextStyle(
-                    fontFamily: 'Rajdhani',
-                    fontSize: 13,
-                    color: AppColors.resource,
-                    letterSpacing: 1.5,
+                  Text(
+                    zone.type.toUpperCase(),
+                    style: const TextStyle(
+                      fontFamily: 'Rajdhani',
+                      fontSize: 13,
+                      color: AppColors.resource,
+                      letterSpacing: 1.5,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const Icon(Icons.navigation_rounded, color: AppColors.resource, size: 28),
-        ],
+            const Icon(Icons.open_in_new_rounded,
+                color: AppColors.resource, size: 28),
+          ],
+        ),
       ),
     );
   }
@@ -447,7 +456,8 @@ class _CompassScreenState extends State<CompassScreen>
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.resource,
                 minimumSize: const Size(200, 56),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: () => context.read<CompassProvider>().startTracking(),
               icon: const Icon(Icons.refresh_rounded, color: Colors.white),
@@ -507,7 +517,8 @@ class _CompassScreenState extends State<CompassScreen>
                           : AppColors.surfaceVariant,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isSelected ? AppColors.resource : AppColors.border,
+                        color:
+                            isSelected ? AppColors.resource : AppColors.border,
                       ),
                     ),
                     child: Column(

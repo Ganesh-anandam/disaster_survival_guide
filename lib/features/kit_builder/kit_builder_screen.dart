@@ -37,7 +37,8 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_ios_rounded,
+              color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -48,9 +49,9 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
             Text(
               'SURVIVAL KIT',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: AppColors.alert,
-                letterSpacing: 2,
-              ),
+                    color: AppColors.alert,
+                    letterSpacing: 2,
+                  ),
             ),
           ],
         ),
@@ -58,7 +59,8 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
           // Reset button
           Consumer<KitProvider>(
             builder: (_, prov, __) => IconButton(
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
+              icon: const Icon(Icons.refresh_rounded,
+                  color: AppColors.textSecondary),
               tooltip: 'Reset all',
               onPressed: () => _showResetDialog(context, prov),
             ),
@@ -89,7 +91,8 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
                 final catKey = entry.key;
                 final catMeta = entry.value;
                 final catItems = provider.itemsByCategory[catKey] ?? [];
-                if (catItems.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                if (catItems.isEmpty)
+                  return const SliverToBoxAdapter(child: SizedBox.shrink());
 
                 return SliverToBoxAdapter(
                   child: _CategorySection(
@@ -115,6 +118,7 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
   Widget _buildProgressHeader(KitProvider provider) {
     final percentage = (provider.progress * 100).toInt();
     final isComplete = provider.checkedCount == provider.totalCount;
+    final essentialPercentage = (provider.essentialProgress * 100).toInt();
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -128,7 +132,8 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: (isComplete ? AppColors.safe : AppColors.alert).withOpacity(0.1),
+            color: (isComplete ? AppColors.safe : AppColors.alert)
+                .withOpacity(0.1),
             blurRadius: 16,
           ),
         ],
@@ -160,6 +165,16 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
                       color: AppColors.textSecondary,
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'GO-BAG: ${provider.essentialCheckedCount} of ${provider.essentialCount} essentials ($essentialPercentage%)',
+                    style: const TextStyle(
+                      fontFamily: 'NotoSans',
+                      fontSize: 12,
+                      color: AppColors.alert,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
               // Big percentage circle
@@ -168,7 +183,8 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
                 height: 72,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: (isComplete ? AppColors.safe : AppColors.alert).withOpacity(0.15),
+                  color: (isComplete ? AppColors.safe : AppColors.alert)
+                      .withOpacity(0.15),
                   border: Border.all(
                     color: isComplete ? AppColors.safe : AppColors.alert,
                     width: 3,
@@ -189,6 +205,19 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
             ],
           ),
           const SizedBox(height: 16),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'PACK THE GO-BAG FIRST. OPTIONAL ITEMS CAN BE ADDED LATER.',
+              style: TextStyle(
+                fontFamily: 'Rajdhani',
+                fontSize: 12,
+                color: AppColors.textSecondary,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           // Progress bar
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -221,12 +250,14 @@ class _KitBuilderScreenState extends State<KitBuilderScreen> {
         ),
         content: const Text(
           'This will uncheck all items. Continue?',
-          style: TextStyle(fontFamily: 'NotoSans', color: AppColors.textSecondary),
+          style:
+              TextStyle(fontFamily: 'NotoSans', color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL', style: TextStyle(color: AppColors.textSecondary)),
+            child: const Text('CANCEL',
+                style: TextStyle(color: AppColors.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.alert),
@@ -322,7 +353,7 @@ class _CategorySection extends StatelessWidget {
                 crossAxisCount: 3,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 0.85,
+                childAspectRatio: 0.72,
               ),
               itemCount: items.length,
               itemBuilder: (context, index) {
@@ -393,6 +424,7 @@ class _KitItemTileState extends State<_KitItemTile>
         onTap: _handleTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           decoration: BoxDecoration(
             color: isChecked
                 ? AppColors.safe.withOpacity(0.15)
@@ -409,10 +441,7 @@ class _KitItemTileState extends State<_KitItemTile>
               Stack(
                 alignment: Alignment.topRight,
                 children: [
-                  Text(
-                    widget.item.emoji,
-                    style: const TextStyle(fontSize: 32),
-                  ),
+                  Text(widget.item.emoji, style: const TextStyle(fontSize: 26)),
                   if (isChecked)
                     Container(
                       width: 18,
@@ -426,7 +455,9 @@ class _KitItemTileState extends State<_KitItemTile>
                         color: Colors.black,
                         size: 12,
                       ),
-                    ).animate().scale(duration: 200.ms, curve: Curves.elasticOut),
+                    )
+                        .animate()
+                        .scale(duration: 200.ms, curve: Curves.elasticOut),
                 ],
               ),
               const SizedBox(height: 6),
@@ -440,6 +471,21 @@ class _KitItemTileState extends State<_KitItemTile>
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                   color: isChecked ? AppColors.safe : AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Flexible(
+                child: Text(
+                  widget.item.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'NotoSans',
+                    fontSize: 10,
+                    height: 1.05,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],

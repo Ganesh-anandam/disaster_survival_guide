@@ -20,6 +20,8 @@ dependencies:
 
   # Geolocation & Compass
   geolocator: ^13.0.4
+  geocoding: ^3.0.0
+  http: ^1.2.2
   flutter_compass: ^0.8.1
 
   # SMS

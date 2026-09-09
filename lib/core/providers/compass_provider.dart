@@ -7,9 +7,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
-import '../database/database_helper.dart';
 import '../models/first_aid_model.dart';
+import '../services/location_service.dart';
 
 class CompassProvider extends ChangeNotifier {
   List<SafeZone> _safeZones = [];
@@ -19,12 +20,16 @@ class CompassProvider extends ChangeNotifier {
   double? _distanceMeters;
   bool _isLoading = false;
   String _errorMessage = '';
+  double? _heading;
+  StreamSubscription<CompassEvent>? _compassSubscription;
   StreamSubscription<Position>? _positionSubscription;
 
   List<SafeZone> get safeZones => _safeZones;
   SafeZone? get selectedZone => _selectedZone;
   Position? get currentPosition => _currentPosition;
   double? get bearing => _bearing;
+  double? get heading => _heading;
+  double get relativeBearing => ((_bearing ?? 0) - (_heading ?? 0) + 360) % 360;
   double? get distanceMeters => _distanceMeters;
   bool get isLoading => _isLoading;
   String get errorMessage => _errorMessage;
@@ -42,10 +47,10 @@ class CompassProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      _safeZones = await DatabaseHelper.getSafeZones();
-      if (_safeZones.isNotEmpty) {
-        _selectedZone = _safeZones.first;
-      }
+      // Safe zones must be based on the user's current area. The old database
+      // seed contained fixed sample coordinates and could show false distances.
+      _safeZones = [];
+      _selectedZone = null;
     } catch (e) {
       _errorMessage = 'Error loading safe zones';
     } finally {
@@ -55,10 +60,14 @@ class CompassProvider extends ChangeNotifier {
   }
 
   Future<void> startTracking() async {
+    _errorMessage = '';
+    _isLoading = true;
+    notifyListeners();
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       _errorMessage =
           'Location services are disabled. Enable GPS to use safe route.';
+      _isLoading = false;
       notifyListeners();
       return;
     }
@@ -69,8 +78,25 @@ class CompassProvider extends ChangeNotifier {
     }
     if (permission == LocationPermission.deniedForever) {
       _errorMessage = 'Location permission denied. Enable in settings.';
+      _isLoading = false;
       notifyListeners();
       return;
+    }
+
+    try {
+      _currentPosition = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.best,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+      await _loadNearbyPlaces();
+      _calculateBearingAndDistance();
+    } catch (e) {
+      _errorMessage = 'Unable to get a GPS fix. Turn on Location and retry.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
 
     await _positionSubscription?.cancel();
@@ -91,6 +117,28 @@ class CompassProvider extends ChangeNotifier {
         notifyListeners();
       },
     );
+
+    await _compassSubscription?.cancel();
+    _compassSubscription = FlutterCompass.events?.listen((event) {
+      _heading = event.heading;
+      notifyListeners();
+    });
+  }
+
+  Future<void> _loadNearbyPlaces() async {
+    if (_currentPosition == null) return;
+    try {
+      _safeZones = await LocationService.findNearbyEmergencyPlaces(
+        _currentPosition!,
+      );
+      if (_safeZones.isNotEmpty) {
+        _selectedZone = _safeZones.first;
+      } else {
+        _errorMessage = 'No verified emergency facilities found within 10 km.';
+      }
+    } catch (_) {
+      _errorMessage = 'Nearby emergency facilities are unavailable offline.';
+    }
   }
 
   void selectZone(SafeZone zone) {
@@ -129,6 +177,8 @@ class CompassProvider extends ChangeNotifier {
   void stopTracking() {
     _positionSubscription?.cancel();
     _positionSubscription = null;
+    _compassSubscription?.cancel();
+    _compassSubscription = null;
   }
 
   @override

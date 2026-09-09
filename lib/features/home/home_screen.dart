@@ -68,17 +68,17 @@ class HomeScreen extends StatelessWidget {
               Text(
                 '⚡ SURVIVAL',
                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  color: AppColors.emergency,
-                  letterSpacing: 3,
-                ),
+                      color: AppColors.emergency,
+                      letterSpacing: 3,
+                    ),
               ),
               Text(
                 'GUIDE',
                 style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                  color: AppColors.textPrimary,
-                  letterSpacing: 5,
-                  height: 0.8,
-                ),
+                      color: AppColors.textPrimary,
+                      letterSpacing: 5,
+                      height: 0.8,
+                    ),
               ),
             ],
           ),
@@ -218,12 +218,14 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _StatusChip(emoji: '📡', label: 'GPS ON', color: AppColors.safe),
-          _StatusChip(emoji: '💾', label: 'DATA LOCAL', color: AppColors.resource),
-          _StatusChip(emoji: '🔕', label: 'NO INTERNET', color: AppColors.alert),
+          _StatusChip(
+              emoji: '💾', label: 'DATA LOCAL', color: AppColors.resource),
+          _StatusChip(
+              emoji: '🔕', label: 'NO INTERNET', color: AppColors.alert),
         ],
       ),
     ).animate(delay: 500.ms).fadeIn(duration: 400.ms);
@@ -233,13 +235,13 @@ class HomeScreen extends StatelessWidget {
   Widget _buildSosSection() {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-      child: Row(
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Expanded(
             child: Column(
               children: [
-                const Text(
+                Text(
                   'HOLD for 1.5s to SEND SOS',
                   style: TextStyle(
                     fontFamily: 'Rajdhani',
@@ -249,8 +251,8 @@ class HomeScreen extends StatelessWidget {
                     letterSpacing: 1.5,
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
+                SizedBox(height: 4),
+                Text(
                   'Sends GPS location via SMS',
                   style: TextStyle(
                     fontFamily: 'NotoSans',
@@ -261,8 +263,8 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 20),
-          const SosFab(),
+          SizedBox(width: 20),
+          SosFab(),
         ],
       ),
     ).animate(delay: 600.ms).fadeIn(duration: 400.ms).slideY(begin: 0.2);
@@ -466,14 +468,46 @@ class _SurvivalTipsSheet extends StatelessWidget {
   const _SurvivalTipsSheet({required this.controller});
 
   static const _tips = [
-    ('💧', 'Water', 'Drink at least 2L per day. Boil or purify any collected water. Look for moving water sources.'),
-    ('🔥', 'Fire', 'Fire = warmth, safety, signal. Use dry materials. Strike flint in sheltered spot.'),
-    ('⛺', 'Shelter', 'Stay DRY and WARM above all else. Insulate from ground. Face away from wind.'),
-    ('🍃', 'Food', 'Humans survive 3 weeks without food. Prioritize water first. Avoid unknown plants.'),
-    ('📡', 'Signal', 'Mirror reflects sun 16km. Whistle carries farther than voice. SOS in open clearings.'),
-    ('🧠', 'Psychology', 'STOP: Stop, Think, Observe, Plan. Panic kills. Breathe slowly. One step at a time.'),
-    ('🧭', 'Navigation', 'Sun rises EAST, sets WEST. Moss grows on north side. Stars point North.'),
-    ('🤝', 'Groups', 'Stay together. Share resources. Assign roles. Keep moving every 4 hours max.'),
+    (
+      '💧',
+      'Water',
+      'Drink at least 2L per day. Boil or purify any collected water. Look for moving water sources.'
+    ),
+    (
+      '🔥',
+      'Fire',
+      'Fire = warmth, safety, signal. Use dry materials. Strike flint in sheltered spot.'
+    ),
+    (
+      '⛺',
+      'Shelter',
+      'Stay DRY and WARM above all else. Insulate from ground. Face away from wind.'
+    ),
+    (
+      '🍃',
+      'Food',
+      'Humans survive 3 weeks without food. Prioritize water first. Avoid unknown plants.'
+    ),
+    (
+      '📡',
+      'Signal',
+      'Mirror reflects sun 16km. Whistle carries farther than voice. SOS in open clearings.'
+    ),
+    (
+      '🧠',
+      'Psychology',
+      'STOP: Stop, Think, Observe, Plan. Panic kills. Breathe slowly. One step at a time.'
+    ),
+    (
+      '🧭',
+      'Navigation',
+      'Sun rises EAST, sets WEST. Moss grows on north side. Stars point North.'
+    ),
+    (
+      '🤝',
+      'Groups',
+      'Stay together. Share resources. Assign roles. Keep moving every 4 hours max.'
+    ),
   ];
 
   @override
@@ -484,7 +518,8 @@ class _SurvivalTipsSheet extends StatelessWidget {
       children: [
         Center(
           child: Container(
-            width: 40, height: 4,
+            width: 40,
+            height: 4,
             decoration: BoxDecoration(
               color: AppColors.border,
               borderRadius: BorderRadius.circular(2),
@@ -505,10 +540,10 @@ class _SurvivalTipsSheet extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         ..._tips.map((tip) => _TipCard(
-          emoji: tip.$1,
-          title: tip.$2,
-          body: tip.$3,
-        )),
+              emoji: tip.$1,
+              title: tip.$2,
+              body: tip.$3,
+            )),
       ],
     );
   }
@@ -519,7 +554,8 @@ class _TipCard extends StatelessWidget {
   final String title;
   final String body;
 
-  const _TipCard({required this.emoji, required this.title, required this.body});
+  const _TipCard(
+      {required this.emoji, required this.title, required this.body});
 
   @override
   Widget build(BuildContext context) {

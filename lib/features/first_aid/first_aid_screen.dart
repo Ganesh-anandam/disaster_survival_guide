@@ -13,6 +13,7 @@ import '../../core/providers/first_aid_provider.dart';
 import '../../core/models/first_aid_model.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/common/sos_fab.dart';
+import 'first_aid_error_widget.dart';
 
 class FirstAidScreen extends StatefulWidget {
   const FirstAidScreen({super.key});
@@ -38,7 +39,8 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_ios_rounded,
+              color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -49,9 +51,9 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
             Text(
               'FIRST AID',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: AppColors.emergency,
-                letterSpacing: 3,
-              ),
+                    color: AppColors.emergency,
+                    letterSpacing: 3,
+                  ),
             ),
           ],
         ),
@@ -65,6 +67,9 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
       body: Consumer<FirstAidProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading) {
+            if (provider.errorMessage.isNotEmpty) {
+              return FirstAidErrorWidget(message: provider.errorMessage);
+            }
             return const Center(
               child: CircularProgressIndicator(color: AppColors.emergency),
             );
@@ -81,7 +86,8 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: GridView.builder(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: 14,
                       mainAxisSpacing: 14,
@@ -140,19 +146,16 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
     FirstAidProvider provider,
   ) {
     HapticFeedback.lightImpact();
-    provider.selectCategory(category).then((_) {
-      if (context.mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ChangeNotifierProvider.value(
-              value: provider,
-              child: FirstAidStepsScreen(category: category),
-            ),
-          ),
-        );
-      }
-    });
+    provider.selectCategory(category);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider.value(
+          value: provider,
+          child: FirstAidStepsScreen(category: category),
+        ),
+      ),
+    );
   }
 }
 
@@ -202,15 +205,14 @@ class _CategoryCardState extends State<_CategoryCard>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        return GestureDetector(
-          onTapDown: (_) => setState(() => _pressed = true),
-          onTapUp: (_) {
-            setState(() => _pressed = false);
-            widget.onTap();
+        return InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: widget.onTap,
+          onHighlightChanged: (highlighted) {
+            if (mounted) setState(() => _pressed = highlighted);
           },
-          onTapCancel: () => setState(() => _pressed = false),
           child: AnimatedScale(
-            scale: _pressed ? 0.93 : 1.0,
+            scale: _pressed ? 0.97 : 1.0,
             duration: const Duration(milliseconds: 100),
             child: child,
           ),
@@ -314,9 +316,19 @@ class FirstAidStepsScreen extends StatelessWidget {
       ),
       body: Consumer<FirstAidProvider>(
         builder: (context, provider, _) {
-          if (provider.isLoading || provider.currentSteps.isEmpty) {
+          if (provider.isLoading) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.emergency),
+            );
+          }
+
+          if (provider.errorMessage.isNotEmpty ||
+              provider.currentStep == null) {
+            return FirstAidErrorWidget(
+              message: provider.errorMessage.isEmpty
+                  ? 'No steps were found for this guide.'
+                  : provider.errorMessage,
+              onRetry: () => provider.selectCategory(category),
             );
           }
 
@@ -530,9 +542,7 @@ class _StepDisplay extends StatelessWidget {
                 style: const TextStyle(fontSize: 80),
               ),
             ),
-          )
-              .animate()
-              .scale(
+          ).animate().scale(
                 begin: const Offset(0.7, 0.7),
                 end: const Offset(1.0, 1.0),
                 duration: 400.ms,
@@ -564,7 +574,8 @@ class _StepDisplay extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.swipe_right_rounded, color: color.withOpacity(0.4), size: 18),
+              Icon(Icons.swipe_right_rounded,
+                  color: color.withOpacity(0.4), size: 18),
               const SizedBox(width: 6),
               Text(
                 'TAP NEXT to continue',

@@ -12,6 +12,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/services/sos_service.dart';
+import '../../core/services/location_service.dart';
 import '../../core/theme/app_theme.dart';
 
 class SosFab extends StatefulWidget {
@@ -104,7 +105,7 @@ class _SosFabState extends State<SosFab> with SingleTickerProviderStateMixin {
             Text(sent ? '📤' : '❌', style: const TextStyle(fontSize: 64)),
             const SizedBox(height: 12),
             Text(
-              sent ? 'SOS Sent!' : 'Open SMS manually',
+              sent ? 'SOS message ready with location' : 'Could not open SMS',
               style: const TextStyle(
                 fontFamily: 'Rajdhani',
                 fontSize: 24,
@@ -131,7 +132,8 @@ class _SosFabState extends State<SosFab> with SingleTickerProviderStateMixin {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 40, height: 4,
+              width: 40,
+              height: 4,
               decoration: BoxDecoration(
                 color: AppColors.border,
                 borderRadius: BorderRadius.circular(2),
@@ -149,10 +151,11 @@ class _SosFabState extends State<SosFab> with SingleTickerProviderStateMixin {
               ),
             ),
             const SizedBox(height: 24),
-            _SosOption(
+            const _SosOption(
               emoji: '📱',
               label: 'HOLD 1.5s to Send SOS SMS',
-              subtitle: 'Sends GPS location to your contact',
+              subtitle:
+                  'Requests GPS permission and includes exact coordinates',
               color: AppColors.emergency,
             ),
             const SizedBox(height: 12),
@@ -170,12 +173,16 @@ class _SosFabState extends State<SosFab> with SingleTickerProviderStateMixin {
             const SizedBox(height: 12),
             _SosOption(
               emoji: '📞',
-              label: 'Call Emergency (112)',
-              subtitle: 'Universal emergency number',
+              label: 'Call Local Emergency Number',
+              subtitle: 'Uses the country emergency number when available',
               color: AppColors.resource,
               onTap: () async {
                 Navigator.pop(ctx);
-                launchUrl(Uri(scheme: 'tel', path: '112'));
+                final position = await sosService.getCurrentPosition();
+                final number = position == null
+                    ? '112'
+                    : await LocationService.emergencyNumberFor(position);
+                launchUrl(Uri(scheme: 'tel', path: number));
               },
             ),
             const SizedBox(height: 20),
@@ -215,7 +222,8 @@ class _SosFabState extends State<SosFab> with SingleTickerProviderStateMixin {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.emergency,
                 minimumSize: const Size(double.infinity, 52),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: () {
                 sosService.stopMorseSos();
