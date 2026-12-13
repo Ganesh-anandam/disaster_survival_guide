@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/database/database_helper.dart';
@@ -22,12 +21,7 @@ import 'features/home/home_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ── Screen orientation (handled per-platform in database_helper) ────────────
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
-
+  // Allow rotation on phones, tablets and large-screen devices.
   // ── System UI ───────────────────────────────────────────────
   // Immersive dark mode UI for OLED power saving
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -37,13 +31,7 @@ void main() async {
     systemNavigationBarIconBrightness: Brightness.light,
   ));
 
-  // ── Keep screen ON during emergency ─────────────────────────
-  try {
-    await WakelockPlus.enable();
-  } catch (_) {
-    // Wakelock not supported on all platforms, ignore
-  }
-
+  // Never keep the screen awake by default: preserve battery.
   // ── Pre-initialize the database (seeds data on first run) ───
   try {
     await DatabaseHelper.database;
@@ -72,7 +60,7 @@ class DisasterSurvivalApp extends StatelessWidget {
         title: 'Disaster Survival Guide',
         debugShowCheckedModeBanner: false,
 
-        // Pure dark mode - OLED battery saver
+        // High-contrast dark interface.
         theme: AppTheme.darkTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeMode.dark,
@@ -122,8 +110,8 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // Navigate to home after splash
-    Future.delayed(const Duration(milliseconds: 2500), () {
+    // Keep the launch screen short in an emergency.
+    Future.delayed(const Duration(milliseconds: 650), () {
       if (mounted) {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
@@ -239,7 +227,7 @@ class _SplashScreenState extends State<SplashScreen>
               const SizedBox(height: 16),
 
               const Text(
-                '100% OFFLINE · NO INTERNET NEEDED',
+                'GUIDES ON DEVICE · LIVE SERVICES NEED INTERNET',
                 style: TextStyle(
                   fontFamily: 'Rajdhani',
                   fontSize: 11,
