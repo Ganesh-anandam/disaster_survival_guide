@@ -10,7 +10,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:torch_light/torch_light.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'location_service.dart';
 
 /// Morse code SOS: ... --- ...
 /// Short = 200ms ON, Long = 600ms ON, Gap = 200ms OFF
@@ -65,9 +64,6 @@ class SosService {
       final lon = position.longitude.toStringAsFixed(6);
       message += '\n📍 Location: $lat, $lon';
       message += '\nhttps://maps.google.com/?q=$lat,$lon';
-      final emergencyNumber =
-          await LocationService.emergencyNumberFor(position);
-      message += '\n📞 Local emergency number: $emergencyNumber';
     } else {
       message +=
           '\n📍 Location: GPS unavailable. Please enable Location and retry.';

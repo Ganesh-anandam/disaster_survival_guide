@@ -68,7 +68,7 @@ class _CompassScreenState extends State<CompassScreen>
             const Text('🧭', style: TextStyle(fontSize: 24)),
             const SizedBox(width: 10),
             Text(
-              'SAFE ROUTE',
+              'NEARBY PLACES',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     color: AppColors.resource,
                     letterSpacing: 2,
@@ -87,10 +87,12 @@ class _CompassScreenState extends State<CompassScreen>
         builder: (context, provider, _) {
           return Column(
             children: [
+              // Places shown below may be closed or unsafe during an emergency.
               // ── Zone Selector ──────────────────────────────
               _buildZoneSelector(context, provider),
 
-              // ── Main Compass Display ───────────────────────
+              // A bearing is not a walking route or an evacuation instruction.
+  // ── Main Compass Display ───────────────────────
               Expanded(
                 child: _buildCompassDisplay(provider),
               ),
@@ -104,6 +106,7 @@ class _CompassScreenState extends State<CompassScreen>
     );
   }
 
+  // Nearby results come from a live public map lookup, NOT verified shelters.
   // ── Zone Selector Pills ───────────────────────────────────
   Widget _buildZoneSelector(BuildContext context, CompassProvider provider) {
     return Container(
@@ -212,7 +215,7 @@ class _CompassScreenState extends State<CompassScreen>
             ),
           ),
           const Text(
-            'DISTANCE TO SAFE ZONE',
+            'STRAIGHT-LINE DISTANCE · NOT A SAFE ROUTE',
             style: TextStyle(
               fontFamily: 'Rajdhani',
               fontSize: 13,
@@ -487,7 +490,7 @@ class _CompassScreenState extends State<CompassScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            '📍 NEARBY SAFE ZONES',
+            '📍 NEARBY PLACES (UNVERIFIED)',
             style: TextStyle(
               fontFamily: 'Rajdhani',
               fontSize: 13,

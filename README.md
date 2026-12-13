@@ -1,207 +1,70 @@
-# Disaster Survival Guide
+# Ready / Response — Disaster Survival Guide
 
-Offline-first emergency assistance app for quick access to first aid guidance, emergency kit preparation, safe-route navigation, and SOS actions when internet or normal communications are unavailable.
+An **Android-first Flutter emergency preparedness companion** designed for readable, practical actions under stress.
 
-This project is built with Flutter and stores emergency data locally in SQLite so it works even when the device is offline. The app uses a dark, high-contrast interface designed for stressful, low-light situations, with large touch targets and a simple emergency triage layout.
+> **Safety:** This app is not an emergency dispatch service, a live-warning authority or a validated evacuation planner. If you need help, contact your verified local emergency services and follow official instructions. Medical guidance requires qualified review before public release.
 
-## Features
+## What works without mobile data?
 
-- First aid guides for common emergencies:
-  - Bleeding
-  - Burns
-  - Choking
-  - Broken bones
-  - CPR
-  - Shock
-- Survival kit builder with progress tracking and persistent saved state
-- GPS-based safe-zone navigation with live distance and directional guidance
-- Survival tips sheet for water, shelter, warming, and general emergency advice
-- SOS emergency action with SMS draft and location attachment
-- Offline operation with local database and no internet dependency
-- Dark mode UI optimized for battery-saving and emergency readability
+| Capability | Network requirement | Important limits |
+| --- | --- | --- |
+| Bundled earthquake, flood, fire, storm and heat safety checklists | **Offline after install** | General guidance, not real-time warnings |
+| Preloaded first-aid reference | **Offline after install** | Needs a clinical safety review |
+| Emergency kit checklist | **Offline after install** | SQLite on Android |
+| Family contact and meeting-point plan | **Offline after install** | Stored in device preferences, not encrypted backup |
+| View or copy a **fresh** GPS coordinate | GPS/location permissions, not internet | Satellite fixes may fail indoors |
+| Open phone dialer / SMS composer | Android capability and cellular network | **Never claims an SMS was sent or a call connected** |
+| Nearby hospitals, police, fire stations and other mapped places | **Internet required** | Public map data is unverified and places may be closed |
+| Compass direction and straight-line distance | Location/sensor permissions | **Not an evacuation route**; cannot determine a safe path |
 
-## Tech Stack
+The project **does not currently include a Flutter web target**. It does not provide an installable web PWA or a verified offline Chrome experience. Web support would require a dedicated platform build and storage migration.
 
-- Flutter + Dart
-- Provider for state management
-- SQLite via sqflite for local data persistence
-- geolocator for location and distance calculations
-- url_launcher for SMS intent support
-- audioplayers for siren/alert audio
-- torch_light for flashlight SOS pattern support
-- shared_preferences for lightweight local settings
-- permission_handler for runtime permissions
+## Core experience
 
-## Project Structure
+Open the app → choose **Emergency Help**, **First Aid**, **Disaster Guidance**, **Family Plan**, **Supply Checklist**, or **Places and Compass**. The home view scrolls on small phones and adapts into multiple columns on tablets.
 
-- lib/main.dart — app entry point and app setup
-- lib/core/database/database_helper.dart — SQLite schema and seed data
-- lib/core/providers — state providers for first aid, kit builder, and compass
-- lib/core/services/sos_service.dart — emergency SOS and GPS logic
-- lib/core/theme/app_theme.dart — theme and app colors
-- lib/features/ — screens for home, first aid, survival kit, and compass navigation
-- assets/ — images, audio, data, and fonts
-- android/ , ios/ , windows/ — platform target folders
+The emergency hub lets you enter a verified local emergency telephone number and a trusted SMS recipient, capture an optional GPS fix with accuracy and timestamp, copy coordinates, and open the Android dialer or SMS composer. **It never silently sends an SMS.** The national emergency number in India is **112**, but phone numbers must be chosen for the user's actual country and situation.
 
-## Prerequisites
+The family plan stores contact details and a meeting place on this device with SharedPreferences. It is not remotely synced, end-to-end encrypted, or a substitute for a paper copy.
 
-Before running this app, install:
-
-- Flutter SDK 3.4.0 or newer
-- Android Studio or VS Code with Flutter extension
-- An emulator or physical device
-- Git for version control
-
-Check your environment:
+## Run on Android
 
 ```bash
+git clone https://github.com/Ganesh-anandam/disaster_survival_guide.git
+cd disaster_survival_guide
 flutter doctor
-```
-
-## Getting Started
-
-1. Clone the repository:
-
-```bash
-git clone <repository-url>
-cdf disaster_survival_guide
-```
-
-2. Install dependencies:
-
-```bash
-flutter pub get
-```
-
-3. Run the app:
-
-```bash
-flutter run
-```
-
-4. For Android release build:
-
-```bash
-flutter build apk
-```
-
-5. For App Bundle:
-
-```bash
-flutter build appbundle
-```
-
-## How to Use the App
-
-### 1. Home Screen
-
-The home screen acts as the main emergency dashboard. It includes four main actions:
-
-- First Aid
-- Survival Kit
-- Safe Route
-- Survival Tips
-
-There is also a persistent SOS control near the bottom of the screen that can be held to trigger an emergency SMS.
-
-### 2. First Aid
-
-Tap the First Aid card to open the emergency response section.
-
-- Select a condition such as Bleeding or CPR
-- Review the step-by-step visual instructions
-- Use the guidance in order during an emergency
-
-The content is pre-seeded into SQLite and loaded at runtime.
-
-### 3. Survival Kit Builder
-
-Tap the Survival Kit card to build a checklist.
-
-- Check items you already packed
-- Categories include water, food, medical supplies, tools, shelter, and documents
-- Progress is calculated live as a percentage
-- Use Reset All to clear the checklist if needed
-
-### 4. Safe Route / Compass
-
-Tap the Safe Route card to open the compass navigation screen.
-
-- Allow location permission when prompted
-- Select a safe zone target from the list
-- The arrow rotates to point toward the selected safe zone
-- Distance is updated in real time based on GPS
-
-> Safe zones are seeded with sample coordinates and should be replaced with real local emergency locations before deployment in a real-world environment.
-
-### 5. SOS Button
-
-Hold the SOS button for about 1.5 seconds.
-
-- The app fetches the current GPS position if permission is available
-- It builds an SMS message with location and timestamp
-- It opens the device SMS app so the emergency message can be sent
-
-The default emergency number in the code is set to 112. This can be customized in the SOS logic if needed.
-
-## Emergency Notes and Safety Advice
-
-- This app is designed as a quick-reference emergency tool and should not replace official emergency services.
-- For professional medical assistance, always contact local emergency responders.
-- GPS and SMS behavior depend on device permissions and platform support.
-- The safe zone list is sample data and should be replaced with trusted local emergency location data before production use.
-
-## App Behavior and Offline Design
-
-The app is intentionally built to work without network access:
-
-- SQLite stores emergency instructions and emergency kit data locally
-- The app does not require a server connection for base functionality
-- GPS and SMS launch are used only when device permissions are available
-- The app keeps a simple dark-mode UI to reduce distractions during emergencies
-
-## Configuration and Customization
-
-### Update emergency contact
-
-The default SOS number is defined in:
-
-- lib/core/services/sos_service.dart
-
-You can change the default contact or store a user-defined contact in SharedPreferences as the app grows.
-
-### Replace safe zone data
-
-The default safe zone entries are seeded in:
-
-- lib/core/database/database_helper.dart
-
-Update the safe_zones list to match local shelters, hospitals, water points, or evacuation centers in your region.
-
-### Add more first aid content
-
-Emergency categories and steps are stored in the same database helper file. If you want to expand the app with new first aid conditions, update the category seed list and instruction steps there.
-
-## Common Commands
-
-```bash
-flutter clean
 flutter pub get
 flutter run
+```
+
+To test on an **Android 11+ phone wirelessly**, enable Developer options and Wireless debugging, then pair it with your computer:
+
+```bash
+adb pair PHONE_IP:PAIR_PORT
+# Enter one-time pairing code in your local terminal.
+adb devices
+# If necessary, connect using the separate debugging port:
+adb connect PHONE_IP:DEBUG_PORT
+flutter devices
+flutter run -d DEVICE_ID
+```
+
+Full details: [Wireless Android debugging](docs/WIRELESS_ANDROID_DEBUGGING.md).
+
+## Quality checks
+
+```bash
+flutter analyze
 flutter test
-flutter build apk
+flutter build apk --debug
 ```
 
-## Platform Notes
+A [GitHub Actions workflow](.github/workflows/flutter-checks.yml) runs analysis, widget smoke tests and the Android debug APK build. An artifact is available from a successful workflow run. Check the [release safety checklist](docs/RELEASE_SAFETY_CHECKLIST.md) before sharing with people who may depend on it.
 
-- Android: full support for GPS, SMS launching, flashlight, and local SQLite data
-- iOS: supported with the same Flutter app structure, subject to platform permission behavior
-- Windows/macOS/Linux: desktop support is included for development, but GPS and SMS features depend on OS-level support and permissions
+## Implementation status
 
-## License
+Flutter/Dart, Provider, SQLite, geolocator, shared_preferences and url_launcher are used. This redesign is in a **draft development pull request**; do not treat it as production-ready until checks, actual device QA, accessibility assessment, content review and offline-network tests pass.
 
-This project is currently intended for personal or internal development use unless a specific license is added later.
+## Legal / medical caution
 
-## Summary
-
-Disaster Survival Guide is a compact offline emergency app that helps users act quickly during a crisis. It brings together first aid instructions, survival preparation tracking, route guidance to safe zones, and SOS communication in one fast-access interface.
+Instructions are intended as basic educational preparedness prompts. Qualified experts and local authorities must review first-aid, disaster and emergency-contact content before deployment in a real emergency setting. Do not use live emergency numbers for tests.
